@@ -12,8 +12,15 @@ const { crypto } = globalThis
 const u8ToHex = (a: ArrayBufferLike) =>
   Array.from(new Uint8Array(a), (v) => v.toString(16).padStart(2, "0")).join("")
 
-const u8ToBase64 = (a: ArrayBufferLike) =>
-  globalThis.btoa(String.fromCharCode.apply(null, a))
+const u8ToBase64 = (a: ArrayBufferLike) => {
+  const chunkSize = 10000;
+  const uint8Array = a instanceof ArrayBuffer ? new Uint8Array(a) : a;
+  let str = '';
+  for (let i = 0; i < uint8Array.byteLength; i += chunkSize) {
+      str += String.fromCharCode.apply(null, uint8Array.slice(i, i + chunkSize));
+  }
+  return globalThis.btoa(str)
+}
 
 const base64ToU8 = (base64: string) =>
   Uint8Array.from(globalThis.atob(base64), (c) => c.charCodeAt(0))

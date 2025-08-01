@@ -61,6 +61,25 @@ describe("SecureStorage - Basic CRUD", () => {
     expect(result).toEqual("mockData")
   })
 
+  test("should properly set and get large data", async () => {
+    const storageMock = createStorageMock()
+
+    const secureStorage = new SecureStorage({ area: "sync" })
+    await secureStorage.setPassword("testPassword")
+
+    const mockData = new Array(200000).fill(65)
+    await secureStorage.set("testKey", mockData)
+
+    expect(storageMock.setTriggers).toHaveBeenCalledTimes(1)
+
+    const result = await secureStorage.get("testKey")
+
+    expect(storageMock.getTriggers).toHaveBeenCalledTimes(1)
+
+    // Assert that the decrypted data is returned
+    expect(result).toEqual(mockData)
+  })
+
   test("should properly setMany and getMany data", async () => {
     const storageMock = createStorageMock()
 
